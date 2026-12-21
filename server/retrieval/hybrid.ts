@@ -58,10 +58,15 @@ export async function runHybridSearch(params: {
   const model = params.rerankerModel?.trim() || cfg.reranker_model;
   const totalStart = performance.now();
 
-  const [dense, bm25] = await Promise.all([
+  const [dense, bm25Outcome] = await Promise.all([
     runDenseSearch({ query, topK: Math.min(25, candidateCount), minSimilarity: 0, docId: params.docId }),
-    Promise.resolve(bm25Index.search(query, { topK: candidateCount, docId: params.docId })),
+    Promise.resolve().then(() => {
+      const started = performance.now();
+      const results = bm25Index.search(query, { topK: candidateCount, docId: params.docId });
+      return { results, elapsed: Number((performance.now() - started).toFixed(2)) };
+    }),
   ]);
+  const bm25 = bm25Outcome.results;
   const denseRank = new Map(dense.results.map((r, i) => [r.chunk_id, { rank: i + 1, score: r.score_dense }]));
   const sparseRank = new Map(bm25.map((r, i) => [r.chunk_id, { rank: i + 1, score: r.score }]));
   const fusionScores = reciprocalRankFusion(dense.results.map((r) => r.chunk_id), bm25.map((r) => r.chunk_id), rrfK);
@@ -102,7 +107,7 @@ export async function runHybridSearch(params: {
   return {
     query, top_k: topK, candidate_count: candidates.length, rrf_k: rrfK,
     reranker: { enabled: rerankEnabled, model, used: rerankUsed, fallback },
-    latency_ms: { dense: dense.total_ms, bm25: 0, rerank: rerankMs, total: totalMs },
+    latency_ms: { dense: dense.total_ms, bm25: bm25Outcome.elapsed, rerank: rerankMs, total: totalMs },
     results,
   };
 }
