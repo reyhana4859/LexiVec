@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Menu, Upload } from 'lucide-react';
 import { fetchConfig, fetchDocuments, fetchHealth, ingestSamples } from './api';
 import { DenseSearchView } from './components/DenseSearchView';
+import { SparseSearchView } from './components/SparseSearchView';
 import { FoundationView } from './components/FoundationView';
 import { IngestChunksView } from './components/IngestChunksView';
 import { RoadmapView } from './components/RoadmapView';
@@ -31,6 +32,7 @@ const EMPTY_VECTORS: VectorStoreStats = {
 
 const BREADCRUMBS: Record<ActiveView, { phase: string; label: string }> = {
   search: { phase: 'Phase 2', label: 'Dense Retrieval' },
+  sparse: { phase: 'Phase 3', label: 'Sparse Retrieval (BM25)' },
   ingest: { phase: 'Phase 1', label: 'Ingestion & Chunking' },
   foundation: { phase: 'Phase 0', label: 'Foundation & Config' },
   roadmap: { phase: 'Roadmap', label: 'Phases 0–7' },
@@ -186,6 +188,8 @@ export default function App() {
               loadingSamples={loadingSamplesQuick}
             />
           )}
+
+          {activeView === 'sparse' && <SparseSearchView documents={documents} />}
 
           {activeView === 'ingest' && (
             <IngestChunksView
