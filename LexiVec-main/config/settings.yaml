@@ -1,0 +1,39 @@
+# RAG Pipeline with Hybrid Search — Configuration (Phase 0)
+app:
+  name: "HybridRAG Workbench"
+  phase_active: 4
+  log_level: "info"
+
+server:
+  port: 3000
+  max_upload_mb: 15
+  allowed_extensions:
+    - ".pdf"
+    - ".md"
+    - ".txt"
+
+ingestion:
+  chunk_size_chars: 900
+  chunk_overlap_chars: 150
+  min_chunk_chars: 80
+  preserve_headings: true
+
+embeddings:
+  provider: "gemini"
+  model: "gemini-embedding-2"
+  batch_size: 16
+  max_retries: 3
+
+vector_store:
+  backend: "local_json"
+  similarity_metric: "cosine"
+  data_dir: "data/store"
+
+retrieval:
+  dense_top_k: 6
+  min_similarity: 0.25
+  hybrid_candidate_count: 30
+  hybrid_top_k: 5
+  rrf_k: 60
+  reranker_enabled: false
+  reranker_model: BAAI/bge-reranker-base

@@ -1,0 +1,329 @@
+{
+  "description": "Labeled retrieval evaluation. Relevance is judged by source document; dev and test are kept separate. Ensure all five sample documents are ingested before running.",
+  "questions": [
+    {
+      "id": "q01",
+      "type": "semantic",
+      "split": "dev",
+      "question": "How should engineers respond when the database connection pool is exhausted?",
+      "relevant_sources": [
+        "engineering_runbook.md"
+      ]
+    },
+    {
+      "id": "q02",
+      "type": "semantic",
+      "split": "test",
+      "question": "What is the safe way to undo a problematic canary release?",
+      "relevant_sources": [
+        "engineering_runbook.md"
+      ]
+    },
+    {
+      "id": "q03",
+      "type": "semantic",
+      "split": "dev",
+      "question": "How do we switch traffic if one region becomes unavailable?",
+      "relevant_sources": [
+        "engineering_runbook.md"
+      ]
+    },
+    {
+      "id": "q04",
+      "type": "semantic",
+      "split": "test",
+      "question": "What is the process for handling a critical production incident?",
+      "relevant_sources": [
+        "incident_response_policy.txt"
+      ]
+    },
+    {
+      "id": "q05",
+      "type": "semantic",
+      "split": "dev",
+      "question": "Who is responsible for responding to an overnight alert?",
+      "relevant_sources": [
+        "incident_response_policy.txt"
+      ]
+    },
+    {
+      "id": "q06",
+      "type": "semantic",
+      "split": "test",
+      "question": "When must the team publish a post-incident review?",
+      "relevant_sources": [
+        "incident_response_policy.txt"
+      ]
+    },
+    {
+      "id": "q07",
+      "type": "semantic",
+      "split": "dev",
+      "question": "How should suspicious account activity or a security breach be reported?",
+      "relevant_sources": [
+        "incident_response_policy.txt"
+      ]
+    },
+    {
+      "id": "q08",
+      "type": "semantic",
+      "split": "test",
+      "question": "What should happen when an API client sends too many requests?",
+      "relevant_sources": [
+        "api_error_reference.md"
+      ]
+    },
+    {
+      "id": "q09",
+      "type": "semantic",
+      "split": "dev",
+      "question": "How can a merchant recover from a temporary service outage?",
+      "relevant_sources": [
+        "api_error_reference.md"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "semantic",
+      "split": "test",
+      "question": "What does the RAG architecture blueprint say about retrieval and generation stages?",
+      "relevant_sources": [
+        "RAG_Pipeline_Complete_Build_Blueprint_23f29559.pdf"
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "semantic",
+      "split": "dev",
+      "question": "How are the implementation phases ordered in the project roadmap?",
+      "relevant_sources": [
+        "RAG_Pipeline_Phase_Wise_Build_Process_9800958d.pdf"
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "semantic",
+      "split": "test",
+      "question": "How should a service team coordinate mitigation and escalation?",
+      "relevant_sources": [
+        "incident_response_policy.txt"
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "exact",
+      "split": "dev",
+      "question": "What does ERR-4018 mean?",
+      "relevant_sources": [
+        "api_error_reference.md"
+      ]
+    },
+    {
+      "id": "q14",
+      "type": "exact",
+      "split": "test",
+      "question": "Find the exact API entry for ERR-4291.",
+      "relevant_sources": [
+        "api_error_reference.md"
+      ]
+    },
+    {
+      "id": "q15",
+      "type": "exact",
+      "split": "dev",
+      "question": "What is the retry guidance for ERR-5034?",
+      "relevant_sources": [
+        "api_error_reference.md"
+      ]
+    },
+    {
+      "id": "q16",
+      "type": "exact",
+      "split": "test",
+      "question": "Search for ERR-5092.",
+      "relevant_sources": [
+        "api_error_reference.md"
+      ]
+    },
+    {
+      "id": "q17",
+      "type": "exact",
+      "split": "dev",
+      "question": "Find the SEV-1 response SLA.",
+      "relevant_sources": [
+        "incident_response_policy.txt"
+      ]
+    },
+    {
+      "id": "q18",
+      "type": "exact",
+      "split": "test",
+      "question": "What is the SEV-2 escalation rule?",
+      "relevant_sources": [
+        "incident_response_policy.txt"
+      ]
+    },
+    {
+      "id": "q19",
+      "type": "exact",
+      "split": "dev",
+      "question": "Locate the canary rollback procedure.",
+      "relevant_sources": [
+        "engineering_runbook.md"
+      ]
+    },
+    {
+      "id": "q20",
+      "type": "exact",
+      "split": "test",
+      "question": "Find the database pool saturation section.",
+      "relevant_sources": [
+        "engineering_runbook.md"
+      ]
+    },
+    {
+      "id": "q21",
+      "type": "exact",
+      "split": "dev",
+      "question": "Search the blueprint for chunk overlap.",
+      "relevant_sources": [
+        "RAG_Pipeline_Complete_Build_Blueprint_23f29559.pdf"
+      ]
+    },
+    {
+      "id": "q22",
+      "type": "exact",
+      "split": "test",
+      "question": "Find the phrase reciprocal rank fusion in the phase roadmap.",
+      "relevant_sources": [
+        "RAG_Pipeline_Phase_Wise_Build_Process_9800958d.pdf"
+      ]
+    },
+    {
+      "id": "q23",
+      "type": "exact",
+      "split": "dev",
+      "question": "Find the term breach notification.",
+      "relevant_sources": [
+        "incident_response_policy.txt"
+      ]
+    },
+    {
+      "id": "q24",
+      "type": "exact",
+      "split": "test",
+      "question": "Search for rate limit.",
+      "relevant_sources": [
+        "api_error_reference.md"
+      ]
+    },
+    {
+      "id": "q25",
+      "type": "mixed",
+      "split": "dev",
+      "question": "The payment service is returning ERR-5034; what recovery steps should the on-call engineer follow?",
+      "relevant_sources": [
+        "api_error_reference.md"
+      ]
+    },
+    {
+      "id": "q26",
+      "type": "mixed",
+      "split": "test",
+      "question": "A database pool is saturated during a canary rollout; how should the release be handled?",
+      "relevant_sources": [
+        "engineering_runbook.md"
+      ]
+    },
+    {
+      "id": "q27",
+      "type": "mixed",
+      "split": "dev",
+      "question": "A SEV-1 security incident involves a possible breach; what are the response and notification expectations?",
+      "relevant_sources": [
+        "incident_response_policy.txt"
+      ]
+    },
+    {
+      "id": "q28",
+      "type": "mixed",
+      "split": "test",
+      "question": "The merchant API is rate limited and clients are retrying; what guidance applies?",
+      "relevant_sources": [
+        "api_error_reference.md"
+      ]
+    },
+    {
+      "id": "q29",
+      "type": "mixed",
+      "split": "dev",
+      "question": "After a regional outage, what failover and incident escalation steps are required?",
+      "relevant_sources": [
+        "engineering_runbook.md"
+      ]
+    },
+    {
+      "id": "q30",
+      "type": "mixed",
+      "split": "test",
+      "question": "A production incident has passed its response deadline; what postmortem obligations apply?",
+      "relevant_sources": [
+        "incident_response_policy.txt"
+      ]
+    },
+    {
+      "id": "q31",
+      "type": "mixed",
+      "split": "dev",
+      "question": "How does the RAG blueprint connect embedding, vector search, and answer generation?",
+      "relevant_sources": [
+        "RAG_Pipeline_Complete_Build_Blueprint_23f29559.pdf"
+      ]
+    },
+    {
+      "id": "q32",
+      "type": "mixed",
+      "split": "test",
+      "question": "Compare the planned phase sequence with the retrieval components described in the build process.",
+      "relevant_sources": [
+        "RAG_Pipeline_Phase_Wise_Build_Process_9800958d.pdf"
+      ]
+    },
+    {
+      "id": "q33",
+      "type": "mixed",
+      "split": "dev",
+      "question": "An API error code appears during a service outage; how should retry rules and incident severity be considered?",
+      "relevant_sources": [
+        "api_error_reference.md"
+      ]
+    },
+    {
+      "id": "q34",
+      "type": "mixed",
+      "split": "test",
+      "question": "What steps combine canary rollback with regional failover during a payment platform incident?",
+      "relevant_sources": [
+        "engineering_runbook.md"
+      ]
+    },
+    {
+      "id": "q35",
+      "type": "mixed",
+      "split": "dev",
+      "question": "A suspected breach triggers a critical incident; which response timelines and notices matter?",
+      "relevant_sources": [
+        "incident_response_policy.txt"
+      ]
+    },
+    {
+      "id": "q36",
+      "type": "mixed",
+      "split": "test",
+      "question": "How should exact error-code lookup be combined with semantic retrieval for merchant API troubleshooting?",
+      "relevant_sources": [
+        "api_error_reference.md"
+      ]
+    }
+  ]
+}
