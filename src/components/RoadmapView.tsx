@@ -42,7 +42,8 @@ const PHASES: Array<{
     name: 'Sparse Retrieval (BM25)',
     focus: 'BM25 keyword index over the same chunks for exact IDs and error codes',
     doneWhen: 'Queries containing exact terms (error codes, IDs) return accurate hits',
-    status: 'next',
+    status: 'built',
+    targetView: 'sparse',
   },
   {
     num: 4,
@@ -82,7 +83,7 @@ export function RoadmapView({ onNavigate }: RoadmapViewProps) {
           Phase-wise build roadmap
         </h1>
         <p className="text-[15px] text-slate-600 max-w-2xl leading-relaxed">
-          Phases 0, 1, and 2 are implemented and ready to test. Each phase completes its
+          Phases 0–3 are implemented and ready to test. Each phase completes its
           verification checkpoint before adding the next retrieval or generation layer.
         </p>
       </div>
