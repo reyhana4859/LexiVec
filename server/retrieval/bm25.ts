@@ -11,7 +11,7 @@ const B = 0.75;
 
 // Keep technical identifiers intact while also indexing their useful components.
 export function tokenize(text: string): string[] {
-  const matches = text.toLowerCase().match(/[a-z0-9]+(?:[._:/-][a-z0-9]+)*/g) ?? [];
+  const matches = text.toLowerCase().match(/[a-z0-9]+(?:[._:/_-][a-z0-9]+)*/g) ?? [];
   const tokens: string[] = [];
   for (const term of matches) {
     tokens.push(term);
