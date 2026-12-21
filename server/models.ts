@@ -40,6 +40,11 @@ export interface AppConfig {
   retrieval: {
     dense_top_k: number;
     min_similarity: number;
+    hybrid_candidate_count: number;
+    hybrid_top_k: number;
+    rrf_k: number;
+    reranker_enabled: boolean;
+    reranker_model: string;
   };
 }
 
