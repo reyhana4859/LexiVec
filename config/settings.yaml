@@ -32,3 +32,8 @@ vector_store:
 retrieval:
   dense_top_k: 6
   min_similarity: 0.25
+  hybrid_candidate_count: 30
+  hybrid_top_k: 5
+  rrf_k: 60
+  reranker_enabled: false
+  reranker_model: BAAI/bge-reranker-base
