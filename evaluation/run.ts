@@ -16,7 +16,9 @@ async function post(path: string, body: unknown): Promise<Payload> {
 }
 function metrics(results: Result[], relevant: string[]) {
   const rel = new Set(relevant);
-  const ranked = results.map((r) => r.source ?? '');
+  // Evaluate source-document relevance once per document, not once per chunk.
+  // Multiple retrieved chunks from the same file must not inflate Recall@5 or nDCG@5.
+  const ranked = [...new Set(results.map((r) => r.source ?? '').filter(Boolean))];
   const hits = ranked.map((source) => rel.has(source) ? 1 : 0);
   const first = hits.indexOf(1);
   const dcg = hits.slice(0, 5).reduce((sum, hit, i) => sum + hit / Math.log2(i + 2), 0);
