@@ -59,7 +59,7 @@ export async function runHybridSearch(params: {
   const totalStart = performance.now();
 
   const [dense, bm25Outcome] = await Promise.all([
-    runDenseSearch({ query, topK: Math.min(25, candidateCount), minSimilarity: 0, docId: params.docId }),
+    runDenseSearch({ query, topK: candidateCount, maxTopK: 50, minSimilarity: 0, docId: params.docId }),
     Promise.resolve().then(() => {
       const started = performance.now();
       const results = bm25Index.search(query, { topK: candidateCount, docId: params.docId });
