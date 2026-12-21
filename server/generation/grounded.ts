@@ -100,6 +100,12 @@ async function callGemini(prompt: string): Promise<string> {
   return output;
 }
 
+// Provider boundary: additional providers can implement this interface without
+// changing retrieval, schema validation, or citation verification.
+const generationProvider: GenerationProvider = {
+  generateJson: callGemini,
+};
+
 export const verifyClaimSupportWithGemini: SupportVerifier = async (claim, quote, chunkText) => {
   const raw = await generationProvider.generateJson(`Determine whether the quoted evidence directly supports the claim.
 Return only JSON: {"supported":true} or {"supported":false}.
