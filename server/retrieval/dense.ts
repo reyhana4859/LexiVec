@@ -25,6 +25,7 @@ export async function runDenseSearch(params: {
   topK?: number;
   minSimilarity?: number;
   docId?: string;
+  maxTopK?: number;
 }): Promise<DenseSearchResponse> {
   const cfg = getConfig();
   const query = params.query.trim();
@@ -35,7 +36,7 @@ export async function runDenseSearch(params: {
     throw new Error('Query must be 2000 characters or fewer');
   }
 
-  const topK = Math.max(1, Math.min(25, Math.round(params.topK ?? cfg.retrieval.dense_top_k)));
+  const topK = Math.max(1, Math.min(params.maxTopK ?? 25, Math.round(params.topK ?? cfg.retrieval.dense_top_k)));
   const minSimilarity = Math.max(
     0,
     Math.min(1, Number(params.minSimilarity ?? cfg.retrieval.min_similarity)),
