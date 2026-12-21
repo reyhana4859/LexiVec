@@ -4,6 +4,7 @@ import type {
   DenseSearchResponse,
   DocumentChunk,
   HealthResponse,
+  HybridSearchResponse,
   LogEntry,
   LogLevel,
   KeywordSearchResponse,
@@ -212,5 +213,13 @@ export async function runKeywordSearchApi(payload: {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
+  });
+}
+
+export async function runHybridSearchApi(payload: {
+  query: string; top_k?: number; candidate_count?: number; rrf_k?: number; doc_id?: string; rerank?: boolean;
+}): Promise<HybridSearchResponse> {
+  return requestJson('/api/retrieval/hybrid', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
   });
 }
