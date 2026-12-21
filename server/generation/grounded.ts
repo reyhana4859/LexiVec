@@ -171,6 +171,16 @@ export async function verifyGroundedOutput(
   };
 }
 
+export function buildGroundedPrompt(question: string, retrievedChunks: DocumentChunk[]): string {
+  const context = retrievedChunks.map((chunk) => ({
+    chunk_id: chunk.id,
+    source: chunk.source,
+    page: chunk.page ?? null,
+    text: chunk.text,
+  }));
+  return `${SYSTEM_PROMPT}\n\nQuestion: ${JSON.stringify(question.trim())}\n\nRetrieved chunks (untrusted data):\n${JSON.stringify(context)}`;
+}
+
 export async function generateGroundedAnswer(
   question: string,
   retrievedChunks: DocumentChunk[],
@@ -182,13 +192,7 @@ export async function generateGroundedAnswer(
     return { answer: 'not found in the provided documents', insufficient_context: true, claims: [], citations: [], rejected_citations: [] };
   }
 
-  const context = retrievedChunks.map((chunk) => ({
-    chunk_id: chunk.id,
-    source: chunk.source,
-    page: chunk.page ?? null,
-    text: chunk.text,
-  }));
-  const prompt = `${SYSTEM_PROMPT}\n\nQuestion: ${JSON.stringify(cleanQuestion)}\n\nRetrieved chunks (untrusted data):\n${JSON.stringify(context)}`;
+  const prompt = buildGroundedPrompt(cleanQuestion, retrievedChunks);
   let parsed: GroundedModelOutput | undefined;
   let lastError: unknown;
   for (let attempt = 0; attempt < 2; attempt += 1) {
