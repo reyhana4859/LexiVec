@@ -21,9 +21,9 @@ function metrics(results: Result[], relevant: string[]) {
   const ranked = [...new Set(results.map((r) => r.source ?? '').filter(Boolean))];
   const hits = ranked.map((source) => rel.has(source) ? 1 : 0);
   const first = hits.indexOf(1);
-  const dcg = hits.slice(0, 5).reduce((sum, hit, i) => sum + hit / Math.log2(i + 2), 0);
-  const ideal = Array.from({ length: Math.min(5, relevant.length) }, (_, i) => 1 / Math.log2(i + 2)).reduce((a, b) => a + b, 0);
-  return { recall5: hits.slice(0, 5).reduce((a, b) => a + b, 0) / rel.size, mrr: first < 0 ? 0 : 1 / (first + 1), ndcg5: ideal ? dcg / ideal : 0 };
+  const dcg = hits.slice(0, 5).reduce<number>((sum, hit, i) => sum + hit / Math.log2(i + 2), 0);
+  const ideal = Array.from({ length: Math.min(5, relevant.length) }, (_, i) => 1 / Math.log2(i + 2)).reduce<number>((a, b) => a + b, 0);
+  return { recall5: hits.slice(0, 5).reduce<number>((a, b) => a + b, 0) / rel.size, mrr: first < 0 ? 0 : 1 / (first + 1), ndcg5: ideal ? dcg / ideal : 0 };
 }
 const methods = ['dense', 'bm25', 'hybrid', 'hybrid_rerank'] as const;
 const records: Array<{ type: string; method: string; scores: ReturnType<typeof metrics>; latency: number; fallback: boolean }> = [];
