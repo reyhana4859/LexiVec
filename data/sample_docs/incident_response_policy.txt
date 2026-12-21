@@ -1,0 +1,27 @@
+INTERNAL INCIDENT RESPONSE & SECURITY POLICY
+Document ID: POL-SEC-2026-04
+Owner: Trust & Platform Reliability Team
+Last Reviewed: November 2026
+
+1. Severity Definitions and Initial Response Targets
+
+SEV-1 (Critical Outage or Data Exposure)
+Any event causing full unavailability of customer-facing checkout, unauthorized access to customer PII, or silent corruption of financial ledger balances. Initial human acknowledgement is required within 5 minutes, and an executive status update must be distributed every 30 minutes until resolved.
+
+SEV-2 (Major Degradation)
+Significant slowdown or partial outage affecting more than 10 percent of merchants, webhook delays exceeding 20 minutes, or loss of non-critical reporting exports. Initial acknowledgement target is 15 minutes, with status updates sent every 60 minutes.
+
+SEV-3 (Localized Defect)
+Isolated bug impacting a single integration endpoint or internal operator dashboard with a viable workaround available. Acknowledge within 4 business hours and track remediation inside the next sprint cycle.
+
+2. Escalation Contacts and On-Call Rotation
+
+The primary on-call engineer rotates weekly every Tuesday at 10:00 UTC. If the primary engineer does not acknowledge a SEV-1 page within 5 minutes, PagerDuty automatically escalates to the secondary responder and the Engineering Manager on call. For confirmed security breaches or suspected credential leakage, immediately notify the Security Incident Lead and rotate affected API signing secrets within 20 minutes.
+
+3. Customer Communication and Regulatory Notice
+
+Do not send external customer email blasts containing speculative root causes. Public status page updates should describe observable impact, current mitigation steps, and the next scheduled update timestamp. Under contractual enterprise SLAs and GDPR guidance, confirmed personal data breaches require written regulatory assessment within 72 hours of discovery.
+
+4. Blameless Postmortem Requirements
+
+Every SEV-1 and SEV-2 incident requires a written blameless postmortem published to the internal wiki within 48 business hours after full recovery. Each postmortem must document the timeline of detection and mitigation, contributing systemic factors, customer impact quantification, and at least two assigned corrective action items with due dates. Action items classified as P0 must be completed within 14 calendar days.
