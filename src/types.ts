@@ -1,6 +1,6 @@
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 
-export type ActiveView = 'search' | 'ingest' | 'foundation' | 'roadmap';
+export type ActiveView = 'search' | 'sparse' | 'ingest' | 'foundation' | 'roadmap';
 
 export interface LogEntry {
   id: string;
@@ -140,6 +140,17 @@ export interface DenseSearchResponse {
   search_ms: number;
   total_ms: number;
   results: RetrievalResult[];
+}
+
+export interface KeywordSearchResult {
+  rank: number; chunk_id: string; doc_id: string; score_bm25: number;
+  text: string; source: string; title: string; page?: number; section?: string;
+  chunk_index: number; token_count: number; char_count: number;
+  metadata: Record<string, string | number | boolean>;
+}
+export interface KeywordSearchResponse {
+  query: string; top_k: number; chunks_searched: number; search_ms: number;
+  results: KeywordSearchResult[];
 }
 
 export interface SampleDocInfo {
