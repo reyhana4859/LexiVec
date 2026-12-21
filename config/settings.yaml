@@ -1,7 +1,7 @@
 # RAG Pipeline with Hybrid Search — Configuration (Phase 0)
 app:
   name: "HybridRAG Workbench"
-  phase_active: 2
+  phase_active: 4
   log_level: "info"
 
 server:
