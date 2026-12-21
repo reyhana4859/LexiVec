@@ -1,0 +1,6 @@
+{
+  "name": "HybridRAG Workbench",
+  "description": "Production-grade RAG pipeline built phase by phase: foundation config, document ingestion & chunking, and dense vector retrieval.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
