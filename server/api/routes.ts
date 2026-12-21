@@ -10,6 +10,7 @@ import { loadDocumentFromBuffer } from '../ingestion/loaders.ts';
 import { createLogger, getRecentLogs } from '../logger.ts';
 import type { DocumentChunk, LogLevel, RagDocument, SampleDocInfo, VectorRecord } from '../models.ts';
 import { runDenseSearch } from '../retrieval/dense.ts';
+import { runHybridSearch } from '../retrieval/hybrid.ts';
 import { bm25Index } from '../retrieval/bm25.ts';
 import { metadataStore } from '../store/metadata_store.ts';
 import { vectorStore } from '../store/vector_store.ts';
@@ -667,6 +668,27 @@ export function createApiRouter() {
       }).map((result, index) => ({ rank: index + 1, ...result }));
       res.json({ query, top_k: topK, chunks_searched: metadataStore.listChunks({ docId }).length, search_ms: Number((performance.now() - started).toFixed(2)), results });
     } catch (err) { res.status(500).json({ error: err instanceof Error ? err.message : 'Keyword retrieval failed.' }); }
+  });
+
+  // Phase 4: Hybrid dense + BM25 retrieval with RRF and optional cross-encoder reranking
+  router.post('/retrieval/hybrid', async (req, res) => {
+    try {
+      const query = String(req.body?.query ?? '');
+      const docId = typeof req.body?.doc_id === 'string' && req.body.doc_id.trim() ? req.body.doc_id.trim() : undefined;
+      const response = await runHybridSearch({
+        query, docId,
+        topK: req.body?.top_k === undefined ? undefined : Number(req.body.top_k),
+        candidateCount: req.body?.candidate_count === undefined ? undefined : Number(req.body.candidate_count),
+        rrfK: req.body?.rrf_k === undefined ? undefined : Number(req.body.rrf_k),
+        rerank: req.body?.rerank === undefined ? undefined : Boolean(req.body.rerank),
+        rerankerModel: typeof req.body?.reranker_model === 'string' ? req.body.reranker_model : undefined,
+      });
+      res.json(response);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      const isBadInput = /cannot be empty|characters or fewer/i.test(message);
+      res.status(isBadInput ? 400 : 500).json({ error: message });
+    }
   });
 
   return router;
