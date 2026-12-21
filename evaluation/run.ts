@@ -35,7 +35,7 @@ for (const q of questions) {
   const payloads = [dense, bm25, hybrid, rerank];
   for (let i = 0; i < methods.length; i++) {
     const p = payloads[i];
-    records.push({ type: q.type, method: methods[i], scores: metrics(p.results ?? [], q.relevant_sources), latency: p.latency_ms?.total ?? 0, fallback: p.reranker?.fallback ?? false });
+    records.push({ type: q.type, method: methods[i], scores: metrics(p.results ?? [], q.relevant_sources), latency: p.latency_ms?.total ?? (p as Payload & { total_ms?: number; search_ms?: number }).total_ms ?? (p as Payload & { search_ms?: number }).search_ms ?? 0, fallback: p.reranker?.fallback ?? false });
   }
 }
 function summarize(items: typeof records) {
