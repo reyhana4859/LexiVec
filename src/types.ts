@@ -1,6 +1,6 @@
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 
-export type ActiveView = 'search' | 'sparse' | 'ingest' | 'foundation' | 'roadmap';
+export type ActiveView = 'search' | 'sparse' | 'hybrid' | 'ingest' | 'foundation' | 'roadmap';
 
 export interface LogEntry {
   id: string;
@@ -174,4 +174,17 @@ export interface VectorDetail {
   max_value: number;
   updated_at: string;
   preview: number[];
+}
+
+export interface HybridSearchResult {
+  rank: number; chunk_id: string; doc_id: string; text: string; source: string; title: string;
+  page?: number; section?: string; chunk_index: number; token_count: number; char_count: number;
+  metadata: Record<string, string | number | boolean>;
+  score_dense: number | null; score_bm25: number | null; score_fusion: number; score_rerank: number | null;
+}
+export interface HybridSearchResponse {
+  query: string; top_k: number; candidate_count: number; rrf_k: number;
+  reranker: { enabled: boolean; model: string; used: boolean; fallback: boolean };
+  latency_ms: { dense: number; bm25: number; rerank: number; total: number };
+  results: HybridSearchResult[];
 }
