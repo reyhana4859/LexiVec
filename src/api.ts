@@ -6,6 +6,7 @@ import type {
   HealthResponse,
   LogEntry,
   LogLevel,
+  KeywordSearchResponse,
   RagDocument,
   SampleDocInfo,
   VectorDetail,
@@ -202,4 +203,14 @@ export async function runDenseSearchApi(payload: {
 
 export async function fetchVectorDetail(chunkId: string): Promise<VectorDetail> {
   return requestJson(`/api/vectors/${encodeURIComponent(chunkId)}`);
+}
+
+export async function runKeywordSearchApi(payload: {
+  query: string; top_k?: number; doc_id?: string;
+}): Promise<KeywordSearchResponse> {
+  return requestJson('/api/retrieval/keyword', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
 }
