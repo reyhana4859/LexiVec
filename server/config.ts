@@ -39,6 +39,11 @@ const DEFAULT_CONFIG: AppConfig = {
   retrieval: {
     dense_top_k: 6,
     min_similarity: 0.25,
+    hybrid_candidate_count: 30,
+    hybrid_top_k: 5,
+    rrf_k: 60,
+    reranker_enabled: false,
+    reranker_model: 'BAAI/bge-reranker-base',
   },
 };
 
@@ -148,6 +153,23 @@ export function updateConfig(patch: {
       }
       next.retrieval.dense_top_k = val;
     }
+    if (patch.retrieval.hybrid_candidate_count !== undefined) {
+      const val = Math.round(Number(patch.retrieval.hybrid_candidate_count));
+      if (!Number.isFinite(val) || val < 1 || val > 50) throw new Error('hybrid_candidate_count must be between 1 and 50');
+      next.retrieval.hybrid_candidate_count = val;
+    }
+    if (patch.retrieval.hybrid_top_k !== undefined) {
+      const val = Math.round(Number(patch.retrieval.hybrid_top_k));
+      if (!Number.isFinite(val) || val < 1 || val > 25) throw new Error('hybrid_top_k must be between 1 and 25');
+      next.retrieval.hybrid_top_k = val;
+    }
+    if (patch.retrieval.rrf_k !== undefined) {
+      const val = Math.round(Number(patch.retrieval.rrf_k));
+      if (!Number.isFinite(val) || val < 1 || val > 200) throw new Error('rrf_k must be between 1 and 200');
+      next.retrieval.rrf_k = val;
+    }
+    if (patch.retrieval.reranker_enabled !== undefined) next.retrieval.reranker_enabled = Boolean(patch.retrieval.reranker_enabled);
+    if (patch.retrieval.reranker_model !== undefined) next.retrieval.reranker_model = String(patch.retrieval.reranker_model).trim() || DEFAULT_CONFIG.retrieval.reranker_model;
     if (patch.retrieval.min_similarity !== undefined) {
       const val = Number(patch.retrieval.min_similarity);
       if (!Number.isFinite(val) || val < 0 || val > 1) {
