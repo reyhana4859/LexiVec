@@ -8,6 +8,13 @@ import { rerankCandidates } from './reranker.ts';
 
 const log = createLogger('hybrid_retrieval');
 
+export function reciprocalRankFusion(denseIds: string[], bm25Ids: string[], k = 60): Map<string, number> {
+  const scores = new Map<string, number>();
+  denseIds.forEach((id, index) => scores.set(id, (scores.get(id) ?? 0) + 1 / (k + index + 1)));
+  bm25Ids.forEach((id, index) => scores.set(id, (scores.get(id) ?? 0) + 1 / (k + index + 1)));
+  return scores;
+}
+
 export interface HybridResult {
   rank: number;
   chunk_id: string;
@@ -57,12 +64,13 @@ export async function runHybridSearch(params: {
   ]);
   const denseRank = new Map(dense.results.map((r, i) => [r.chunk_id, { rank: i + 1, score: r.score_dense }]));
   const sparseRank = new Map(bm25.map((r, i) => [r.chunk_id, { rank: i + 1, score: r.score }]));
+  const fusionScores = reciprocalRankFusion(dense.results.map((r) => r.chunk_id), bm25.map((r) => r.chunk_id), rrfK);
   const ids = new Set([...denseRank.keys(), ...sparseRank.keys()]);
   const candidates = Array.from(ids).map((id) => {
     const d = denseRank.get(id); const b = sparseRank.get(id);
     const chunk = metadataStore.getChunk(id);
     if (!chunk) return null;
-    const fusion = (d ? 1 / (rrfK + d.rank) : 0) + (b ? 1 / (rrfK + b.rank) : 0);
+    const fusion = fusionScores.get(id) ?? 0;
     return { chunk, dense: d?.score ?? null, bm25: b?.score ?? null, fusion };
   }).filter((v): v is { chunk: DocumentChunk; dense: number | null; bm25: number | null; fusion: number } => v !== null)
     .sort((a, b) => b.fusion - a.fusion);
@@ -94,7 +102,7 @@ export async function runHybridSearch(params: {
   return {
     query, top_k: topK, candidate_count: candidates.length, rrf_k: rrfK,
     reranker: { enabled: rerankEnabled, model, used: rerankUsed, fallback },
-    latency_ms: { dense: dense.total_ms, bm25: Number((performance.now() - totalStart - dense.total_ms - rerankMs).toFixed(2)), rerank: rerankMs, total: totalMs },
+    latency_ms: { dense: dense.total_ms, bm25: 0, rerank: rerankMs, total: totalMs },
     results,
   };
 }
