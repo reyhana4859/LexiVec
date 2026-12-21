@@ -10,6 +10,7 @@ import { loadDocumentFromBuffer } from '../ingestion/loaders.ts';
 import { createLogger, getRecentLogs } from '../logger.ts';
 import type { DocumentChunk, LogLevel, RagDocument, SampleDocInfo, VectorRecord } from '../models.ts';
 import { runDenseSearch } from '../retrieval/dense.ts';
+import { bm25Index } from '../retrieval/bm25.ts';
 import { metadataStore } from '../store/metadata_store.ts';
 import { vectorStore } from '../store/vector_store.ts';
 
@@ -184,6 +185,7 @@ async function ingestBuffer(params: {
   };
 
   metadataStore.upsertDocumentWithChunks(doc, chunks);
+  bm25Index.rebuild(metadataStore.listChunks());
 
   const shouldEmbed = params.autoEmbed !== false;
   if (!shouldEmbed) {
@@ -220,6 +222,7 @@ async function ingestBuffer(params: {
 
 export function createApiRouter() {
   const router = express.Router();
+  bm25Index.rebuild(metadataStore.listChunks());
 
   const maxUploadBytes = getConfig().server.max_upload_mb * 1024 * 1024;
   const upload = multer({
@@ -557,6 +560,7 @@ export function createApiRouter() {
       return;
     }
     const deletedVectors = vectorStore.deleteByDocId(docId);
+    bm25Index.rebuild(metadataStore.listChunks());
     log.info('Deleted document and associated vectors', {
       doc_id: docId,
       filename: deletedDoc.filename,
@@ -642,6 +646,27 @@ export function createApiRouter() {
       const isBadInput = /cannot be empty|characters or fewer/i.test(message);
       res.status(isBadInput ? 400 : 500).json({ error: message });
     }
+  });
+
+  // Phase 3: Sparse keyword retrieval (BM25)
+  router.post('/retrieval/keyword', (req, res) => {
+    try {
+      const query = String(req.body?.query ?? '').trim();
+      if (!query) { res.status(400).json({ error: 'Query cannot be empty.' }); return; }
+      if (query.length > 2000) { res.status(400).json({ error: 'Query must be 2000 characters or fewer.' }); return; }
+      const requestedTopK = req.body?.top_k === undefined ? 6 : Number(req.body.top_k);
+      if (!Number.isFinite(requestedTopK)) { res.status(400).json({ error: 'top_k must be a number.' }); return; }
+      const topK = Math.max(1, Math.min(25, Math.round(requestedTopK)));
+      const docId = typeof req.body?.doc_id === 'string' && req.body.doc_id.trim() ? req.body.doc_id.trim() : undefined;
+      const started = performance.now();
+      const matches = bm25Index.search(query, { topK, docId });
+      const results = matches.flatMap((match) => {
+        const chunk = metadataStore.getChunk(match.chunk_id);
+        if (!chunk) return [];
+        return [{ chunk_id: chunk.id, doc_id: chunk.doc_id, score_bm25: Number(match.score.toFixed(6)), text: chunk.text, source: chunk.source, title: chunk.title, page: chunk.page, section: chunk.section, chunk_index: chunk.chunk_index, token_count: chunk.token_count, char_count: chunk.char_count, metadata: chunk.metadata }];
+      }).map((result, index) => ({ rank: index + 1, ...result }));
+      res.json({ query, top_k: topK, chunks_searched: metadataStore.listChunks({ docId }).length, search_ms: Number((performance.now() - started).toFixed(2)), results });
+    } catch (err) { res.status(500).json({ error: err instanceof Error ? err.message : 'Keyword retrieval failed.' }); }
   });
 
   return router;
