@@ -18,6 +18,7 @@ const NAV_ITEMS: Array<{
   icon: typeof Search;
 }> = [
   { id: 'search', label: 'Dense Search', phase: 'Phase 2', icon: Search },
+  { id: 'sparse', label: 'Keyword Search', phase: 'Phase 3', icon: Search },
   { id: 'ingest', label: 'Ingest & Chunks', phase: 'Phase 1', icon: Database },
   { id: 'foundation', label: 'Foundation', phase: 'Phase 0', icon: Server },
   { id: 'roadmap', label: 'Build Roadmap', phase: '0–7', icon: Map },
