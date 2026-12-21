@@ -691,5 +691,33 @@ export function createApiRouter() {
     }
   });
 
+  // Phase 5: Grounded generation with source-verified citations
+  router.post('/generate/grounded', async (req, res) => {
+    try {
+      const query = String(req.body?.query ?? '').trim();
+      if (!query) { res.status(400).json({ error: 'Query cannot be empty.' }); return; }
+      if (query.length > 2000) { res.status(400).json({ error: 'Query must be 2000 characters or fewer.' }); return; }
+      const docId = typeof req.body?.doc_id === 'string' && req.body.doc_id.trim() ? req.body.doc_id.trim() : undefined;
+      const retrieval = await runHybridSearch({
+        query,
+        docId,
+        topK: req.body?.top_k === undefined ? undefined : Number(req.body.top_k),
+        candidateCount: req.body?.candidate_count === undefined ? undefined : Number(req.body.candidate_count),
+        rerank: req.body?.rerank === undefined ? undefined : Boolean(req.body.rerank),
+      });
+      const retrievedChunks = retrieval.results.flatMap((result) => {
+        const chunk = metadataStore.getChunk(result.chunk_id);
+        return chunk ? [chunk] : [];
+      });
+      const { generateGroundedAnswer } = await import('../generation/grounded.ts');
+      const grounded = await generateGroundedAnswer(query, retrievedChunks);
+      res.json({ query, retrieval, ...grounded });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Grounded generation failed.';
+      const isBadInput = /cannot be empty|characters or fewer/i.test(message);
+      res.status(isBadInput ? 400 : 502).json({ error: message });
+    }
+  });
+
   return router;
 }

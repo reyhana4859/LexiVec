@@ -11,7 +11,7 @@ const CONFIG_PATH = path.resolve(ROOT_DIR, 'config', 'settings.yaml');
 const DEFAULT_CONFIG: AppConfig = {
   app: {
     name: 'HybridRAG Workbench',
-    phase_active: 4,
+    phase_active: 5,
     log_level: 'info',
   },
   server: {
