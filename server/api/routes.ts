@@ -719,5 +719,111 @@ export function createApiRouter() {
     }
   });
 
+  // Phase 6: Retrieval evaluation dashboard
+  router.post('/evaluation/run', async (req, res) => {
+    try {
+      const split = String(req.body?.split ?? 'test');
+      if (!['dev', 'test', 'all'].includes(split)) {
+        res.status(400).json({ error: 'Split must be dev, test, or all.' });
+        return;
+      }
+
+      const datasetPath = path.resolve(ROOT_DIR, 'evaluation', 'questions.json');
+      const dataset = JSON.parse(fs.readFileSync(datasetPath, 'utf8')) as {
+        questions: Array<{
+          id: string; type: string; split: string;
+          question: string; relevant_sources: string[];
+        }>;
+      };
+      const questions = dataset.questions.filter(q => split === 'all' || q.split === split);
+      if (!questions.length) {
+        res.status(400).json({ error: 'No questions found for this split.' });
+        return;
+      }
+
+      const methods = ['dense', 'bm25', 'hybrid', 'hybrid_rerank'] as const;
+      const records: Array<{
+        type: string; method: string; recall: number; mrr: number;
+        ndcg: number; latency: number; fallback: boolean;
+      }> = [];
+
+      for (const q of questions) {
+        const [dense, bm25, hybrid, rerank] = await Promise.all([
+          runDenseSearch({ query: q.question, topK: 25, minSimilarity: 0 }),
+          Promise.resolve().then(() => {
+            const start = performance.now();
+            const results = bm25Index.search(q.question, { topK: 25 });
+            return {
+              results: results.flatMap(item => {
+                const chunk = metadataStore.getChunk(item.chunk_id);
+                return chunk ? [{ source: chunk.source }] : [];
+              }),
+              latency: performance.now() - start,
+            };
+          }),
+          runHybridSearch({ query: q.question, candidateCount: 30, topK: 5, rerank: false }),
+          runHybridSearch({ query: q.question, candidateCount: 30, topK: 5, rerank: true }),
+        ]);
+
+        const payloads = [
+          { results: dense.results, latency: dense.total_ms, fallback: false },
+          { results: bm25.results, latency: bm25.latency, fallback: false },
+          { results: hybrid.results, latency: hybrid.latency_ms.total, fallback: false },
+          { results: rerank.results, latency: rerank.latency_ms.total, fallback: rerank.reranker.fallback },
+        ];
+
+        for (let i = 0; i < methods.length; i++) {
+          const ranked = [...new Set(payloads[i].results.map(r => r.source).filter(Boolean))];
+          const relevant = new Set(q.relevant_sources);
+          const hits = ranked.map(source => relevant.has(source) ? 1 : 0);
+          const first = hits.indexOf(1);
+          const dcg = hits.slice(0, 5).reduce<number>((sum, hit, index) =>
+            sum + hit / Math.log2(index + 2), 0);
+          const ideal = Array.from({ length: Math.min(5, relevant.size) },
+            (_, index) => 1 / Math.log2(index + 2)).reduce((a, b) => a + b, 0);
+
+          records.push({
+            type: q.type,
+            method: methods[i],
+            recall: relevant.size ? hits.slice(0, 5).reduce<number>((a, b) => a + b, 0) / relevant.size : 0,
+            mrr: first < 0 ? 0 : 1 / (first + 1),
+            ndcg: ideal ? dcg / ideal : 0,
+            latency: payloads[i].latency,
+            fallback: payloads[i].fallback,
+          });
+        }
+      }
+
+      const summarize = (items: typeof records) => {
+        const n = items.length || 1;
+        return {
+          queries: items.length,
+          recall_at_5: Number((items.reduce((a, r) => a + r.recall, 0) / n).toFixed(4)),
+          mrr: Number((items.reduce((a, r) => a + r.mrr, 0) / n).toFixed(4)),
+          ndcg_at_5: Number((items.reduce((a, r) => a + r.ndcg, 0) / n).toFixed(4)),
+          avg_latency_ms: Number((items.reduce((a, r) => a + r.latency, 0) / n).toFixed(2)),
+          reranker_fallbacks: items.filter(r => r.fallback).length,
+        };
+      };
+
+      const overall = Object.fromEntries(methods.map(method =>
+        [method, summarize(records.filter(r => r.method === method))]));
+      const by_query_type = Object.fromEntries(methods.map(method =>
+        [method, Object.fromEntries(['semantic', 'exact', 'mixed'].map(type =>
+          [type, summarize(records.filter(r => r.method === method && r.type === type))]))]));
+
+      res.json({
+        split,
+        total_questions: questions.length,
+        overall,
+        by_query_type,
+        completed_at: new Date().toISOString(),
+      });
+    } catch (err) {
+      res.status(500).json({
+        error: err instanceof Error ? err.message : 'Evaluation failed.',
+      });
+    }
+  });
   return router;
 }

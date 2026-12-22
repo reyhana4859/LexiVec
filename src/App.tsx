@@ -1,10 +1,11 @@
-﻿import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Menu, Upload } from 'lucide-react';
 import { fetchConfig, fetchDocuments, fetchHealth, ingestSamples } from './api';
 import { DenseSearchView } from './components/DenseSearchView';
 import { SparseSearchView } from './components/SparseSearchView';
 import { HybridSearchView } from './components/HybridSearchView';
 import { AskView } from './components/AskView';
+import { EvaluationView } from './components/EvaluationView';
 import { FoundationView } from './components/FoundationView';
 import { IngestChunksView } from './components/IngestChunksView';
 import { RoadmapView } from './components/RoadmapView';
@@ -37,6 +38,7 @@ const BREADCRUMBS: Record<ActiveView, { phase: string; label: string }> = {
   sparse: { phase: 'Phase 3', label: 'Sparse Retrieval (BM25)' },
   hybrid: { phase: 'Phase 4', label: 'Hybrid Search & Reranking' },
   ask: { phase: 'Phase 5', label: 'Grounded Q&A' },
+  evaluation: { phase: 'Phase 6', label: 'Evaluation Dashboard' },
   ingest: { phase: 'Phase 1', label: 'Ingestion & Chunking' },
   foundation: { phase: 'Phase 0', label: 'Foundation & Config' },
   roadmap: { phase: 'Roadmap', label: 'Phases 0â€“7' },
@@ -196,6 +198,7 @@ export default function App() {
           {activeView === 'sparse' && <SparseSearchView documents={documents} />}
           {activeView === 'hybrid' && <HybridSearchView documents={documents} />}
           {activeView === 'ask' && <AskView documents={documents} />}
+          {activeView === 'evaluation' && <EvaluationView />}
 
           {activeView === 'ingest' && (
             <IngestChunksView
@@ -227,4 +230,3 @@ export default function App() {
     </div>
   );
 }
-

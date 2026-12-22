@@ -1,6 +1,6 @@
 ﻿export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 
-export type ActiveView = 'search' | 'sparse' | 'hybrid' | 'ask' | 'ingest' | 'foundation' | 'roadmap';
+export type ActiveView = 'search' | 'sparse' | 'hybrid' | 'ask' | 'evaluation' | 'ingest' | 'foundation' | 'roadmap';
 
 export interface LogEntry {
   id: string;
@@ -213,4 +213,20 @@ export interface GroundedQueryResponse {
   claims: GroundedClaim[];
   citations: VerifiedCitation[];
   rejected_citations: RejectedCitation[];
+}
+
+export interface EvaluationMetrics {
+  queries: number;
+  recall_at_5: number;
+  mrr: number;
+  ndcg_at_5: number;
+  avg_latency_ms: number;
+  reranker_fallbacks: number;
+}
+export interface EvaluationReport {
+  split: string;
+  total_questions: number;
+  overall: Record<string, EvaluationMetrics>;
+  by_query_type: Record<string, Record<string, EvaluationMetrics>>;
+  completed_at: string;
 }

@@ -5,6 +5,7 @@
   DocumentChunk,
   HealthResponse,
   GroundedQueryResponse,
+  EvaluationReport,
   HybridSearchResponse,
   LogEntry,
   LogLevel,
@@ -236,5 +237,13 @@ export async function runGroundedQueryApi(payload: {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
+  });
+}
+
+export async function runEvaluationApi(split: 'dev' | 'test' | 'all'): Promise<EvaluationReport> {
+  return requestJson('/api/evaluation/run', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ split }),
   });
 }
