@@ -1,6 +1,6 @@
-export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
+﻿export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 
-export type ActiveView = 'search' | 'sparse' | 'hybrid' | 'ingest' | 'foundation' | 'roadmap';
+export type ActiveView = 'search' | 'sparse' | 'hybrid' | 'ask' | 'ingest' | 'foundation' | 'roadmap';
 
 export interface LogEntry {
   id: string;
@@ -187,4 +187,30 @@ export interface HybridSearchResponse {
   reranker: { enabled: boolean; model: string; used: boolean; fallback: boolean };
   latency_ms: { dense: number; bm25: number; rerank: number; total: number };
   results: HybridSearchResult[];
+}
+
+export interface VerifiedCitation {
+  chunk_id: string;
+  source: string;
+  page: number | null;
+  quote: string;
+}
+export interface RejectedCitation {
+  chunk_id: string;
+  quote: string;
+  reason: string;
+  claim: string;
+}
+export interface GroundedClaim {
+  text: string;
+  citations: VerifiedCitation[];
+}
+export interface GroundedQueryResponse {
+  query: string;
+  retrieval: HybridSearchResponse;
+  answer: string;
+  insufficient_context: boolean;
+  claims: GroundedClaim[];
+  citations: VerifiedCitation[];
+  rejected_citations: RejectedCitation[];
 }

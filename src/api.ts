@@ -1,9 +1,10 @@
-import type {
+﻿import type {
   AppConfig,
   CorpusStats,
   DenseSearchResponse,
   DocumentChunk,
   HealthResponse,
+  GroundedQueryResponse,
   HybridSearchResponse,
   LogEntry,
   LogLevel,
@@ -221,5 +222,19 @@ export async function runHybridSearchApi(payload: {
 }): Promise<HybridSearchResponse> {
   return requestJson('/api/retrieval/hybrid', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+  });
+}
+
+export async function runGroundedQueryApi(payload: {
+  query: string;
+  doc_id?: string;
+  top_k?: number;
+  candidate_count?: number;
+  rerank?: boolean;
+}): Promise<GroundedQueryResponse> {
+  return requestJson('/api/generate/grounded', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
   });
 }

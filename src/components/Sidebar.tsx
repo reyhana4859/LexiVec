@@ -1,4 +1,4 @@
-import { Database, Layers, Map, Search, Server, X } from 'lucide-react';
+﻿import { Database, Layers, Map, MessageCircle, Search, Server, X } from 'lucide-react';
 import type { ActiveView, CorpusStats, VectorStoreStats } from '../types';
 
 interface SidebarProps {
@@ -20,9 +20,10 @@ const NAV_ITEMS: Array<{
   { id: 'search', label: 'Dense Search', phase: 'Phase 2', icon: Search },
   { id: 'sparse', label: 'Keyword Search', phase: 'Phase 3', icon: Search },
   { id: 'hybrid', label: 'Hybrid Search', phase: 'Phase 4', icon: Layers },
+  { id: 'ask', label: 'Grounded Q&A', phase: 'Phase 5', icon: MessageCircle },
   { id: 'ingest', label: 'Ingest & Chunks', phase: 'Phase 1', icon: Database },
   { id: 'foundation', label: 'Foundation', phase: 'Phase 0', icon: Server },
-  { id: 'roadmap', label: 'Build Roadmap', phase: '0–7', icon: Map },
+  { id: 'roadmap', label: 'Build Roadmap', phase: '0â€“7', icon: Map },
 ];
 
 export function Sidebar({
@@ -152,3 +153,4 @@ export function Sidebar({
     </>
   );
 }
+
